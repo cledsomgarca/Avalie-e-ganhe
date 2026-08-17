@@ -1,0 +1,209 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Desbloqueio do Saldo</title>
+<style>
+body{
+    margin:0;
+    background:#000;
+    font-family:Arial, sans-serif;
+    color:#fff;
+    text-align:center;
+}
+.topbar{
+    background:#1db954;
+    padding:12px;
+    font-weight:bold;
+}
+.container{
+    padding:20px;
+}
+h2{
+    color:#1db954;
+}
+video{
+    width:100%;
+    max-width:600px;
+    border-radius:10px;
+}
+.cta{
+    display:none;
+    margin-top:20px;
+}
+button{
+    background:#1db954;
+    color:#fff;
+    padding:15px 30px;
+    border:none;
+    border-radius:8px;
+    font-size:18px;
+    cursor:pointer;
+}
+button:hover{
+    opacity:0.9;
+}
+.aviso{
+    font-size:12px;
+    opacity:0.7;
+    margin-top:10px;
+}
+
+.brandrow{
+    width:100%;
+    max-width:600px;
+    margin:18px auto 10px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+}
+.brandrow img{
+    height:28px;
+    width:auto;
+    display:block;
+}
+.saldoBox{
+    border:2px solid #1db954;
+    border-radius:10px;
+    padding:6px 10px;
+    min-width:110px;
+    text-align:center;
+    background:rgba(29,185,84,0.08);
+    color:#fff;
+    font-weight:bold;
+}
+.saldoBox small{
+    display:block;
+    font-size:11px;
+    opacity:0.9;
+    margin-bottom:2px;
+    letter-spacing:0.2px;
+}
+.subtext{
+    margin:6px 0 14px;
+    font-size:15px;
+    opacity:0.9;
+}
+</style>
+</head>
+<body>
+
+
+<div class="topbar">
+VÊ O VÍDEO ABAIXO PARA LIBERARES O TEU LEVANTAMENTO E ACESSO VITALÍCIO.</div>
+
+<div class="container">
+
+<div class="brandrow">
+  <img src="spotify2-logo.png" alt="Spotify">
+  <div class="saldoBox">
+    <small>SALDO</small>
+    € 473,00
+  </div>
+</div>
+
+<h2>DESBLOQUEIO DO SALDO</h2>
+
+<div class="subtext">Vê como liberar o teu levantamento assistindo ao<br>vídeo.</div>
+<div id="videoWrap" style="position:relative;width:100%;max-width:600px;margin:0 auto;"><video id="vslVideo"><source src="vslspotify.mp4" type="video/mp4">
+    O teu navegador não suporta vídeo.
+</video>
+    <div id="playOverlay" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;">
+      <div id="playBadge" style="background:rgba(0,0,0,.55);border:2px solid rgba(29,185,84,.55);color:#fff;
+           padding:10px 14px;border-radius:999px;font-weight:900;font-size:14px;">
+        ▶︎ TOCA PARA REPRODUZIR
+      </div>
+    </div></div>
+
+<div id="vturbTrack" style="width:100%;max-width:600px;margin:6px auto 0;background:rgba(255,255,255,0.18);height:6px;border-radius:999px;overflow:hidden;">
+  <div id="vturbBar" style="width:0%;height:6px;background:#1db954;border-radius:999px;"></div>
+</div>
+
+<div class="cta" id="ctaButton">
+    <a href="https://euronbot.com/checkout/422c76c/bc-pt-jlxd" target="_blank" rel="noopener noreferrer">
+        <button>DESBLOQUEAR AGORA</button>
+    </a>
+</div>
+
+
+<div class="aviso">
+</div>
+
+</div>
+
+
+
+<script>
+(function(){
+  const video = document.getElementById("vslVideo");
+  const cta = document.getElementById("ctaButton");
+  const bar = document.getElementById("vturbBar");
+  const overlay = document.getElementById("playOverlay");
+
+  if(!video) return;
+
+  // CTA em 00:33 (tempo do vídeo)
+  function checkCTA(){
+    if(cta && video.currentTime >= 33){
+      cta.style.display = "block";
+    }
+  }
+
+  // Barra de progresso REAL (acompanha o vídeo)
+  function updateBar(){
+    if(!bar) return;
+    const d = video.duration || 0;
+    if(d > 0){
+      const pct = Math.min(100, (video.currentTime / d) * 100);
+      bar.style.width = pct.toFixed(2) + "%";
+    } else {
+      // enquanto não tem duração (metadata), não "finge" progresso — deixa 0
+      bar.style.width = "0%";
+    }
+  }
+
+  // Overlay "toque para reproduzir"
+  function syncOverlay(){
+    if(!overlay) return;
+    overlay.style.opacity = video.paused ? "1" : "0";
+  }
+
+  // Bloqueio de pulo (best-effort)
+  let last = 0;
+  video.addEventListener("timeupdate", function(){
+    if(!video.seeking) last = video.currentTime;
+    checkCTA();
+    updateBar();
+    syncOverlay();
+  });
+
+  video.addEventListener("seeking", function(){
+    const delta = 0.4;
+    if(video.currentTime > last + delta){
+      video.currentTime = last;
+    }
+  });
+
+  // Clique no vídeo: play/pause
+  video.addEventListener("click", function(){
+    if(video.paused){
+      const p = video.play();
+      if(p && p.catch) p.catch(()=>{});
+    } else {
+      video.pause();
+    }
+    syncOverlay();
+  });
+
+  // Inicial
+  checkCTA();
+  updateBar();
+  syncOverlay();
+})();
+</script>
+
+</body>
+</html>
